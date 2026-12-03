@@ -1,0 +1,57 @@
+// Отдельная 3D-витрина одного дизайна iPhone Duo (03.12.2026, по фото владельца): движок сцены — тот же, что у конструктора
+// (js/scene.js и его модули скопированы без изменений), сборка задана здесь и не меняется. Телефон показан разложенным, его можно
+// вращать и приближать; «Сложить / Разложить» — анимация поворота передней половины вокруг петли.
+import * as THREE from 'three';
+import { PhoneScene } from './js/scene.js';
+
+// сборка из конструктора Duo: D1-D.SW.256-G3-P106.RG.0-F3.RG-I207-S1.RG.d68.x0.y0-T0-K1
+const BUILD = {
+  model: 'D', color: 'SW', storage: '256', wall: '1', g10: '3',
+  plate: { id: '106', metal: 'RG' },                 // блок камер «Полукруг · лучи · глянец», розовое золото
+  frame: { id: '3', metal: 'RG', opts: {} },         // обрамление «Гладкая · сатин», розовое золото
+  insert: '207',                                     // «Аллигатор белый»
+  symbol: { id: '1', metal: 'RG', d: 34, x: 0, y: 0, base: { f: 'S', m: '0', e: '1' } },   // «Лев», Ø 34 мм
+  plaque: { id: '0', metal: 'SV', font: '1', text: '', x: 0, y: 28 }, side: { l: '', r: '' }, pack: '1', mode: 'full',
+};
+
+// петля: ось вдоль Y через X 40,3, Z −5,65 (как в шаге «Упаковка» конструктора). Передняя половина — всё, что целиком ниже стыка (Z < −5,6)
+const HINGE = new THREE.Vector3(40.3, 0, -5.65), AXIS = new THREE.Vector3(0, 1, 0);
+const $ = s => document.querySelector(s);
+const cat = await fetch('data/catalog.json').then(r => r.json());
+const scene = new PhoneScene($('#gl'), cat);
+scene.build(BUILD);
+await scene.ready;
+
+const front = [];
+scene.base.children[0].traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.z < -5.6) front.push(o); });
+let open = 1, anim = null, side = 1;                 // open: 0 — сложен, 1 — разложен; side: 1 — смотрим на спинку, −1 — с обратной стороны
+const tmp = new THREE.Vector3();
+function pose(p) {                                   // угол раскрытия p·180°: половина уходит вниз и встаёт справа от спинки
+  const a = -Math.PI * p; open = p;
+  tmp.copy(HINGE).applyAxisAngle(AXIS, a);
+  for (const o of front) { o.rotation.set(0, a, 0); o.position.copy(HINGE).sub(tmp); }
+  scene.invalidate(60);
+}
+// вид: всё устройство в кадре, немного сверху-сбоку, чтобы читался объём
+function view(ms = 900) {
+  const box = new THREE.Box3(); for (const g of [scene.base, scene.root, scene.plate, scene.frame, scene.g10, scene.insert]) box.expandByObject(g);
+  const pts = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
+  scene.userMoved = false; scene.aim(pts, new THREE.Vector3(0.18 * side, -0.22, 1 * side), ms);
+}
+scene.setInset(150, true);                           // низ окна занят панелью кнопок: телефон вписывается в часть над ней (с полями сверху)
+scene.lastView = ms => view(ms);                    // при изменении окна вид подстраивается сам (пока его не повернули руками)
+pose(1); view(0);
+$('#load').classList.add('off');
+
+function foldTo(to) {
+  const from = open, t0 = performance.now(), ms = 1400 * Math.abs(to - from) + 1;
+  anim = () => { const t = Math.min(1, (performance.now() - t0) / ms), e = t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    pose(from + (to - from) * e); if (t < 1) requestAnimationFrame(anim); else { anim = null; view(700); } };
+  requestAnimationFrame(anim);
+}
+const bf = $('#fold');
+bf.addEventListener('click', () => { if (anim) return; const to = open > 0.5 ? 0 : 1; if (to) side = 1; bf.textContent = to ? 'Сложить' : 'Разложить'; foldTo(to); });
+$('#turn').addEventListener('click', () => { side = -side; view(1100); });
+$('#reset').addEventListener('click', () => { side = 1; view(800); });
+for (const b of document.querySelectorAll('.bar button')) b.disabled = false;
+scene.controls.addEventListener('start', () => { $('#hint').style.opacity = 0; }, { once: true });

@@ -1,0 +1,133 @@
+{
+ "source": "Базовое устройство iPhone Duo (3d/iphone_duo_*.blend), tools/export_duo_assets.py",
+ "roles": [
+  "TI_polished",
+  "TI_hinge",
+  "TI_lens_ring",
+  "GLASS_back_matte",
+  "GLASS_logo_gloss",
+  "ANTENNA_polymer"
+ ],
+ "colors": {
+  "star_white": {
+   "display": "Star White — тёплый мягко-белый матовый тыл, рама и шарнир — светлый полированный титан",
+   "swatch": "#E9E8E5",
+   "materials": {
+    "ANTENNA_polymer": {
+     "color_linear": [
+      0.4508,
+      0.4287,
+      0.3864
+     ],
+     "metalness": 0.0,
+     "roughness": 0.35
+    },
+    "GLASS_back_matte": {
+     "color_linear": [
+      0.8148,
+      0.807,
+      0.7835
+     ],
+     "metalness": 0.0,
+     "roughness": 0.55
+    },
+    "GLASS_logo_gloss": {
+     "color_linear": [
+      0.7529,
+      0.7379,
+      0.7084
+     ],
+     "metalness": 0.25,
+     "roughness": 0.06
+    },
+    "TI_hinge": {
+     "color_linear": [
+      0.5457,
+      0.521,
+      0.4735
+     ],
+     "metalness": 1.0,
+     "roughness": 0.21
+    },
+    "TI_lens_ring": {
+     "color_linear": [
+      0.624,
+      0.5972,
+      0.5457
+     ],
+     "metalness": 1.0,
+     "roughness": 0.08
+    },
+    "TI_polished": {
+     "color_linear": [
+      0.5841,
+      0.5583,
+      0.5089
+     ],
+     "metalness": 1.0,
+     "roughness": 0.13
+    }
+   }
+  },
+  "night_sky": {
+   "display": "Night Sky — глубокий полуночно-синий, почти сине-чёрный матовый тыл; рама и шарнир — тёмно-синий полированный титан",
+   "swatch": "#1E2433",
+   "materials": {
+    "TI_polished": {
+     "color_linear": [
+      0.0423,
+      0.0612,
+      0.1119
+     ],
+     "metalness": 1.0,
+     "roughness": 0.15
+    },
+    "TI_lens_ring": {
+     "color_linear": [
+      0.0612,
+      0.0865,
+      0.1651
+     ],
+     "metalness": 1.0,
+     "roughness": 0.08
+    },
+    "TI_hinge": {
+     "color_linear": [
+      0.0369,
+      0.0529,
+      0.1022
+     ],
+     "metalness": 1.0,
+     "roughness": 0.23
+    },
+    "GLASS_logo_gloss": {
+     "color_linear": [
+      0.0252,
+      0.0343,
+      0.0612
+     ],
+     "metalness": 0.25,
+     "roughness": 0.06
+    },
+    "GLASS_back_matte": {
+     "color_linear": [
+      0.013,
+      0.0176,
+      0.0331
+     ],
+     "metalness": 0.0,
+     "roughness": 0.5
+    },
+    "ANTENNA_polymer": {
+     "color_linear": [
+      0.0242,
+      0.0331,
+      0.0612
+     ],
+     "metalness": 0.0,
+     "roughness": 0.35
+    }
+   }
+  }
+ }
+}
