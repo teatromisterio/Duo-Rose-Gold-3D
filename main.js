@@ -3,6 +3,7 @@
 // вращать и приближать; «Сложить / Разложить» — анимация поворота передней половины вокруг петли.
 import * as THREE from 'three';
 import { PhoneScene } from './js/scene.js';
+import { makeCameo } from './cameo.js';
 
 // сборка из конструктора Duo: D1-D.SW.256-G3-P106.RG.0-F3.RG-I207-S1.RG.d68.x0.y0-T0-K1
 const BUILD = {
@@ -10,7 +11,7 @@ const BUILD = {
   plate: { id: '106', metal: 'RG' },                 // блок камер «Полукруг · лучи · глянец», розовое золото
   frame: { id: '3', metal: 'RG', opts: {} },         // обрамление «Гладкая · сатин», розовое золото
   insert: '207',                                     // «Аллигатор белый»
-  symbol: { id: '1', metal: 'RG', d: 34, x: 0, y: 0, base: { f: 'S', m: '0', e: '1' } },   // «Лев», Ø 34 мм
+  symbol: { id: '0', metal: 'RG', d: 34, x: 0, y: 0, base: { f: 'S', m: '0', e: '1' } },   // символа нет: вместо него — камея «Львица» (cameo.js)
   plaque: { id: '0', metal: 'SV', font: '1', text: '', x: 0, y: 28 }, side: { l: '', r: '' }, pack: '1', mode: 'full',
 };
 
@@ -20,7 +21,12 @@ const $ = s => document.querySelector(s);
 const cat = await fetch('data/catalog.json').then(r => r.json());
 const scene = new PhoneScene($('#gl'), cat);
 scene.build(BUILD);
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__scene = scene;   // для проверок из консоли — только локально
 await scene.ready;
+// камея: по центру панели (середина рамки по X: −39,77 … 38,23), на 15,2 мм ниже центра телефона, на коже вкладки (верх 2,7).
+// Числа — постоянные: рамка и вкладка грузятся позже телефона, их габарит здесь ещё пуст
+const cameo = await makeCameo({ center: new THREE.Vector2(-0.77, -15.2), z0: 2.7, gold: cat.metals.find(m => m.id === 'RG').hex, env: scene.envMetal });
+scene.scene.add(cameo); scene.invalidate(800);
 
 const front = [];
 scene.base.children[0].traverse(o => { if (!o.isMesh) return; o.geometry.computeBoundingBox(); if (o.geometry.boundingBox.max.z < -5.6) front.push(o); });
@@ -34,7 +40,7 @@ function pose(p) {                                   // угол раскрыт�
 }
 // вид: всё устройство в кадре, немного сверху-сбоку, чтобы читался объём
 function view(ms = 900) {
-  const box = new THREE.Box3(); for (const g of [scene.base, scene.root, scene.plate, scene.frame, scene.g10, scene.insert]) box.expandByObject(g);
+  const box = new THREE.Box3(); for (const g of [scene.base, scene.root, scene.plate, scene.frame, scene.g10, scene.insert, cameo]) box.expandByObject(g);
   const pts = [0, 1, 2, 3, 4, 5, 6, 7].map(i => new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z));
   scene.userMoved = false; scene.aim(pts, new THREE.Vector3(0.18 * side, -0.22, 1 * side), ms);
 }
