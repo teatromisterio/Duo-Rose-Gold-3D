@@ -10,7 +10,7 @@ import { makeCartouche } from './cartouche.js';
 const BUILD = {
   model: 'D', color: 'SW', storage: '256', wall: '1', g10: '3',
   plate: { id: '106', metal: 'RG' },                 // блок камер «Полукруг · лучи · глянец», розовое золото
-  frame: { id: '3', metal: 'RG', opts: {} },         // обрамление «Гладкая · сатин», розовое золото
+  frame: { id: '3', metal: 'RG', opts: {} },         // обрамление «Гладкая», розовое золото — здесь глянец и без CAVIAR (см. ниже)
   insert: '207',                                     // «Аллигатор белый»
   symbol: { id: '0', metal: 'RG', d: 34, x: 0, y: 0, base: { f: 'S', m: '0', e: '1' } },   // символа нет: вместо него — камея «Львица» (cameo.js)
   plaque: { id: '0', metal: 'SV', font: '1', text: '', x: 0, y: 28 }, side: { l: '', r: '' }, pack: '1', mode: 'full',
@@ -22,6 +22,9 @@ const $ = s => document.querySelector(s);
 const cat = await fetch('data/catalog.json').then(r => r.json());
 // лучи блока камер — как на фото: тонкие двойные лучи из точки внизу по центру, место под плашку CAVIAR (tools/rays_mask.py)
 cat.plates.find(p => p.id === '106').engrave = 'assets/engrave/rays_ref';
+// рама — глянец без надписи CAVIAR (правка владельца 03.12.2026): гладкая рама «Полукруга» в глянцевом исполнении, без карты гравировки
+Object.assign(cat.frames.find(f => f.id === '3'), { name: 'Гладкая · глянец', finish: 'gloss', engrave: null });
+cat.frames.find(f => f.id === '3').forms.arc.asset = 'assets/frames/duo_arc_gloss';
 const scene = new PhoneScene($('#gl'), cat);
 scene.build(BUILD);
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) window.__scene = scene;   // для проверок из консоли — только локально
